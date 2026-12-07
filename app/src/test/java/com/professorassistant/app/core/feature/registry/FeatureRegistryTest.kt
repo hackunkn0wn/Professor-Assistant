@@ -7,13 +7,19 @@ import org.junit.Test
 
 class FeatureRegistryTest {
     @Test
-    fun everyCatalogFeatureStartsComingSoon() {
+    fun unfinishedFeaturesStartComingSoon() {
         assertTrue(FeatureRegistry.all.isNotEmpty())
         assertTrue(
             FeatureRegistry.all.all {
-                it.availability == FeatureAvailability.COMING_SOON &&
-                    it.implementationStatus == ImplementationStatus.NOT_STARTED &&
-                    !it.isUsable
+                if (it.id == "privacy.permission_center") {
+                    it.availability == FeatureAvailability.BETA &&
+                        it.implementationStatus == ImplementationStatus.IN_PROGRESS &&
+                        it.isUsable
+                } else {
+                    it.availability == FeatureAvailability.COMING_SOON &&
+                        it.implementationStatus == ImplementationStatus.NOT_STARTED &&
+                        !it.isUsable
+                }
             },
         )
     }

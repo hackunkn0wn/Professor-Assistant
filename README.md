@@ -11,22 +11,24 @@ Visit [Professor's project page](https://hackunkn0wn.github.io/Professor-Assista
 Phase 0 establishes the project foundation:
 
 - Android 8.0 minimum SDK (API 26)
-- Jetpack Compose and Material 3 application shell
-- Hilt application setup
+- Kotlin, Jetpack Compose, Material 3, Hilt, and package-based Clean Architecture
+- Splash, onboarding, dashboard, voice, text chat, feature explorer, automation, history, permissions, privacy, settings, and about screens
 - Central `FeatureRegistry` containing every planned feature
-- Phase 0 features are `COMING_SOON` and cannot be used
-- Debug build and unit-test baseline
-- GitHub Actions workflow for tests and debug APK artifacts
+- Unfinished functionality is labeled from registry availability; the read-only permission overview is marked BETA
+- On-device theme preference and onboarding state stored with DataStore
+- Unit tests, Compose navigation tests, and an Android debug APK workflow
 
-No assistant action is implemented in Phase 0. The UI intentionally disables voice and emergency-stop controls until real implementations pass verification.
+Voice capture, chat responses, Android control, automation, cloud AI, and emergency actions are not implemented. Their screens explain their status and do not simulate execution. No dangerous permissions are requested in this phase.
 
 ## Development
 
 ```bash
 ./gradlew test
+./gradlew connectedDebugAndroidTest
 ./gradlew assembleDebug
 ```
 
+Run `connectedDebugAndroidTest` with an Android emulator or device attached.
 The debug APK is written to `app/build/outputs/apk/debug/`.
 
 ## Security

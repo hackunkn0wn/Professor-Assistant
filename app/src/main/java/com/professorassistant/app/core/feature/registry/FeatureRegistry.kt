@@ -123,7 +123,14 @@ object FeatureRegistry {
         feature("advanced.voice_personalization", "Voice Personalization", "Configure approved speech input and output preferences.", FeatureCategory.ADVANCED, setOf(FeaturePermission.MICROPHONE)),
         feature("advanced.context_memory", "Advanced Context Memory", "Retain and manage long-term context with user controls.", FeatureCategory.ADVANCED),
 
-        feature("privacy.permission_center", "Permission Center", "Review and manage Professor's Android permissions.", FeatureCategory.PRIVACY_SECURITY),
+        feature(
+            id = "privacy.permission_center",
+            displayName = "Permission Center",
+            description = "Review declared app permissions and open Android settings. Special access controls are still in development.",
+            category = FeatureCategory.PRIVACY_SECURITY,
+            availability = FeatureAvailability.BETA,
+            implementationStatus = ImplementationStatus.IN_PROGRESS,
+        ),
         feature("privacy.accessibility_control", "Accessibility Control", "Enable, inspect, or disable accessibility-based controls.", FeatureCategory.PRIVACY_SECURITY, setOf(FeaturePermission.ACCESSIBILITY)),
         feature("privacy.dashboard", "Privacy Dashboard", "Review data and service activity.", FeatureCategory.PRIVACY_SECURITY),
         feature("privacy.local_data", "Local Data Management", "Export or delete locally stored data.", FeatureCategory.PRIVACY_SECURITY),
@@ -148,13 +155,15 @@ object FeatureRegistry {
         description: String,
         category: FeatureCategory,
         permissions: Set<FeaturePermission> = emptySet(),
+        availability: FeatureAvailability = FeatureAvailability.COMING_SOON,
+        implementationStatus: ImplementationStatus = ImplementationStatus.NOT_STARTED,
     ) = ProfessorFeature(
         id = id,
         displayName = displayName,
         description = description,
         category = category,
-        availability = FeatureAvailability.COMING_SOON,
+        availability = availability,
         requiredPermissions = permissions,
-        implementationStatus = ImplementationStatus.NOT_STARTED,
+        implementationStatus = implementationStatus,
     )
 }

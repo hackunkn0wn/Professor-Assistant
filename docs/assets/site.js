@@ -66,6 +66,9 @@ async function loadLatestRelease() {
     }
 
     const apk = release.assets.find((asset) => asset.name.toLowerCase().endsWith(".apk"));
+    document.querySelector("#release-kind").textContent = release.prerelease
+      ? "ANDROID TEST BUILD"
+      : "LATEST RELEASE";
     document.querySelector("#release-version").textContent = release.tag_name;
     document.querySelector("#release-title").textContent = release.name || `Professor ${release.tag_name}`;
     document.querySelector("#release-summary").textContent = release.body
@@ -86,7 +89,9 @@ async function loadLatestRelease() {
       downloadButton.classList.remove("is-disabled");
       downloadButton.removeAttribute("aria-disabled");
       document.querySelector("#download-label").textContent = "Download Android APK";
-      document.querySelector("#release-footnote").textContent = "Debug build from GitHub Releases · Check compatibility before sideloading.";
+      document.querySelector("#release-footnote").textContent = release.prerelease
+        ? "Test pre-release · Debug APK · For Android testing only."
+        : "Debug build from GitHub Releases · Check compatibility before sideloading.";
     } else {
       downloadButton.removeAttribute("href");
       downloadButton.classList.add("is-disabled");

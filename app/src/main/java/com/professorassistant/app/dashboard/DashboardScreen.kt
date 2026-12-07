@@ -1,9 +1,6 @@
 package com.professorassistant.app.dashboard
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -13,162 +10,167 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Mic
-import androidx.compose.material.icons.filled.Stop
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.Bolt
+import androidx.compose.material.icons.filled.ChatBubbleOutline
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Security
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.professorassistant.app.common.AssistantOrb
+import com.professorassistant.app.common.FeatureCard
+import com.professorassistant.app.common.FeatureStatusBadge
+import com.professorassistant.app.common.ScreenHeading
 import com.professorassistant.app.core.feature.registry.FeatureRegistry
 import com.professorassistant.app.core.feature.registry.ProfessorFeature
 
 @Composable
-fun DashboardScreen() {
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
-    ) { padding ->
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding),
-            contentPadding = PaddingValues(20.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            item {
-                Header()
-                Spacer(Modifier.height(12.dp))
-                AssistantOrb()
-                Spacer(Modifier.height(12.dp))
-                StatusCard()
-            }
-            item {
-                Text(
-                    text = "Feature dashboard",
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.SemiBold,
-                )
-            }
-            items(FeatureRegistry.all, key = { it.id }) { feature ->
-                FeatureCard(feature)
-            }
-        }
-    }
-}
+fun DashboardScreen(
+    onNavigate: (String) -> Unit,
+    onFeatureClick: (ProfessorFeature) -> Unit,
+) {
+    val voiceFeature = requireNotNull(FeatureRegistry.find("core.voice_assistant"))
+    val chatFeature = requireNotNull(FeatureRegistry.find("core.text_chat"))
+    val automationFeature = requireNotNull(FeatureRegistry.find("automation.routines"))
+    val memoryFeature = requireNotNull(FeatureRegistry.find("core.personal_memory"))
 
-@Composable
-private fun Header() {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 18.dp),
+        verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = "PROFESSOR",
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary,
-            )
-            Text(
-                text = "Personal Assistant",
-                style = MaterialTheme.typography.labelLarge,
+        item {
+            ScreenHeading(
+                eyebrow = "Personal assistant · Phase 0",
+                title = "Good to see you.",
+                description = "Your private workspace is ready. Professor is not listening or running actions.",
             )
         }
-        Surface(
-            color = MaterialTheme.colorScheme.surfaceVariant,
-            shape = CircleShape,
-        ) {
+        item {
+            AssistantOverview(
+                feature = voiceFeature,
+                onClick = { onFeatureClick(voiceFeature) },
+            )
+        }
+        item {
             Text(
-                text = "SETUP",
-                modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
-                style = MaterialTheme.typography.labelMedium,
+                text = "Quick access",
+                style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.SemiBold,
             )
-        }
-    }
-}
-
-@Composable
-private fun AssistantOrb() {
-    Box(
-        modifier = Modifier.fillMaxWidth(),
-        contentAlignment = Alignment.Center,
-    ) {
-        Box(
-            modifier = Modifier
-                .size(152.dp)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.surfaceVariant),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                imageVector = Icons.Default.Mic,
-                contentDescription = "Voice assistant not yet available",
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(46.dp),
+            Spacer(Modifier.height(10.dp))
+            QuickAccessGrid(
+                onChat = { onNavigate("chat") },
+                onHistory = { onNavigate("history") },
+                onAutomation = { onNavigate("automation") },
+                onPrivacy = { onNavigate("privacy") },
+                chatFeature = chatFeature,
+                automationFeature = automationFeature,
             )
         }
+        item {
+            SectionRow(title = "Assistant capabilities", action = "Explore all") {
+                onNavigate("features")
+            }
+        }
+        item {
+            FeatureCard(feature = chatFeature, onClick = { onFeatureClick(chatFeature) })
+        }
+        item {
+            FeatureCard(feature = memoryFeature, onClick = { onFeatureClick(memoryFeature) })
+        }
+        item {
+            SectionRow(title = "Recent activity", action = "View history") {
+                onNavigate("history")
+            }
+        }
+        item {
+            EmptyActivityCard()
+        }
+        item {
+            SectionRow(title = "Privacy & access", action = "Review") {
+                onNavigate("permissions")
+            }
+        }
+        item {
+            PermissionSummaryCard(onClick = { onNavigate("permissions") })
+        }
     }
 }
 
 @Composable
-private fun StatusCard() {
+private fun AssistantOverview(
+    feature: ProfessorFeature,
+    onClick: () -> Unit,
+) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        shape = RoundedCornerShape(20.dp),
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(18.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Text(
+                    text = "PROFESSOR",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.Bold,
+                )
+                FeatureStatusBadge(feature)
+            }
+            AssistantOrb(size = 148.dp, onClick = onClick)
             Text(
-                text = "Phase 0 foundation",
-                style = MaterialTheme.typography.titleMedium,
+                text = "Standing by",
+                style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.SemiBold,
             )
-            Spacer(Modifier.height(6.dp))
             Text(
-                text = "The interface and feature registry are initialized. Assistant actions are coming soon.",
-                style = MaterialTheme.typography.bodyMedium,
+                text = "Voice interaction is not active in this build.",
+                style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Spacer(Modifier.height(12.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(
-                    onClick = {},
-                    enabled = false,
-                    colors = ButtonDefaults.buttonColors(
-                        disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-                    ),
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                onClick = onClick,
+                color = MaterialTheme.colorScheme.surfaceVariant,
+                shape = CircleShape,
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 13.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center,
                 ) {
-                    Icon(Icons.Default.Mic, contentDescription = null)
-                    Spacer(Modifier.width(8.dp))
-                    Text("Voice")
-                }
-                Button(
-                    onClick = {},
-                    enabled = false,
-                    colors = ButtonDefaults.buttonColors(
-                        disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-                    ),
-                ) {
-                    Icon(Icons.Default.Stop, contentDescription = null)
-                    Spacer(Modifier.width(8.dp))
-                    Text("Emergency stop")
+                    Icon(
+                        imageVector = Icons.Default.AutoAwesome,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                        tint = MaterialTheme.colorScheme.primary,
+                    )
+                    Text(
+                        text = "  See what Professor is learning to do",
+                        style = MaterialTheme.typography.labelLarge,
+                    )
                 }
             }
         }
@@ -176,44 +178,159 @@ private fun StatusCard() {
 }
 
 @Composable
-private fun FeatureCard(feature: ProfessorFeature) {
+private fun QuickAccessGrid(
+    onChat: () -> Unit,
+    onHistory: () -> Unit,
+    onAutomation: () -> Unit,
+    onPrivacy: () -> Unit,
+    chatFeature: ProfessorFeature,
+    automationFeature: ProfessorFeature,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            QuickAccessCard(
+                modifier = Modifier.weight(1f),
+                title = "Text chat",
+                icon = Icons.Default.ChatBubbleOutline,
+                feature = chatFeature,
+                onClick = onChat,
+            )
+            QuickAccessCard(
+                modifier = Modifier.weight(1f),
+                title = "Activity",
+                subtitle = "No activity yet",
+                icon = Icons.Default.History,
+                onClick = onHistory,
+            )
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            QuickAccessCard(
+                modifier = Modifier.weight(1f),
+                title = "Automation",
+                icon = Icons.Default.Bolt,
+                feature = automationFeature,
+                onClick = onAutomation,
+            )
+            QuickAccessCard(
+                modifier = Modifier.weight(1f),
+                title = "Privacy",
+                subtitle = "Your controls",
+                icon = Icons.Default.Security,
+                onClick = onPrivacy,
+            )
+        }
+    }
+}
+
+@Composable
+private fun QuickAccessCard(
+    modifier: Modifier,
+    title: String,
+    subtitle: String? = null,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    feature: ProfessorFeature? = null,
+    onClick: () -> Unit,
+) {
+    Card(
+        modifier = modifier,
+        onClick = onClick,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(15.dp),
+            verticalArrangement = Arrangement.spacedBy(9.dp),
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(20.dp),
+            )
+            Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+            if (feature != null) {
+                FeatureStatusBadge(feature)
+            } else {
+                subtitle?.let {
+                    Text(
+                        text = it,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SectionRow(
+    title: String,
+    action: String,
+    onAction: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+        androidx.compose.material3.TextButton(onClick = onAction) {
+            Text(action)
+        }
+    }
+}
+
+@Composable
+private fun EmptyActivityCard() {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        shape = RoundedCornerShape(16.dp),
+    ) {
+        Column(
+            modifier = Modifier.padding(18.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Text("Nothing here yet", fontWeight = FontWeight.SemiBold)
+            Text(
+                "Professor has not run any tasks in this build.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+private fun PermissionSummaryCard(onClick: () -> Unit) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        onClick = onClick,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(14.dp),
-            verticalAlignment = Alignment.Top,
+                .padding(17.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            Column(modifier = Modifier.weight(1f)) {
+            Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                Text("Permission overview", fontWeight = FontWeight.SemiBold)
                 Text(
-                    text = feature.displayName,
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                )
-                Text(
-                    text = feature.description,
+                    "Review the permission overview",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            Spacer(Modifier.width(10.dp))
-            Surface(
-                color = MaterialTheme.colorScheme.surfaceVariant,
-                shape = RoundedCornerShape(50),
-            ) {
-                Text(
-                    text = "COMING SOON",
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp),
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary,
-                )
-            }
+            Icon(
+                imageVector = Icons.Default.Security,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+            )
         }
     }
 }
