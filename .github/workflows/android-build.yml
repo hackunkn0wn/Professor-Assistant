@@ -40,6 +40,9 @@ jobs:
         shell: bash
         run: set -o pipefail; ./gradlew test --stacktrace 2>&1 | tee build-test.log
 
+      - name: Enable emulator hardware acceleration
+        run: sudo chmod 666 /dev/kvm
+
       - name: Run Compose UI tests
         uses: reactivecircus/android-emulator-runner@v2
         with:
