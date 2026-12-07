@@ -1,0 +1,61 @@
+name: Build Android release APK
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-attach-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout release source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name }}
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android platform
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Validate Gradle wrapper
+        uses: gradle/actions/wrapper-validation@v4
+
+      - name: Build and test release source
+        shell: bash
+        run: |
+          chmod +x ./gradlew
+          set -o pipefail
+          ./gradlew testDebugUnitTest assembleDebug --stacktrace 2>&1 | tee release-build.log
+
+      - name: Name APK for release
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: cp app/build/outputs/apk/debug/app-debug.apk "Professor-${RELEASE_TAG}-debug.apk"
+
+      - name: Upload APK to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload "${RELEASE_TAG}" "Professor-${RELEASE_TAG}-debug.apk" --clobber
+
+      - name: Preserve build logs and reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: professor-release-build-${{ github.event.release.tag_name }}
+          path: |
+            release-build.log
+            app/build/reports/tests/
+            app/build/test-results/
+          if-no-files-found: warn
